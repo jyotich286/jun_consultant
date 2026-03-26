@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Council Incident Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h1>Community Incident Dashboard</h1>
+
+<h2>Total Incidents: <span id="total"></span></h2>
+
+<canvas id="chart" width="400" height="200"></canvas>
+
+<h3>Recent Incidents</h3>
+<table border="1">
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>Location</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody id="table"></tbody>
+</table>
+
+<p>Last Updated: <span id="updated"></span></p>
+
+<script>
+fetch('data.json')
+.then(response => response.json())
+.then(data => {
+    document.getElementById("total").innerText = data.total_incidents;
+    document.getElementById("updated").innerText = data.last_updated;
+
+    // Table
+    let table = "";
+    data.recent.forEach(item => {
+        table += `<tr>
+            <td>${item.type}</td>
+            <td>${item.location}</td>
+            <td>${item.date}</td>
+        </tr>`;
+    });
+    document.getElementById("table").innerHTML = table;
+
+    // Chart
+    const ctx = document.getElementById('chart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(data.by_type),
+            datasets: [{
+                label: 'Incidents by Type',
+                data: Object.values(data.by_type)
+            }]
+        }
+    });
+});
+</script>
+
+</body>
+</html>
